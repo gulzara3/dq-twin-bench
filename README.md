@@ -8,7 +8,7 @@
 
 This repository accompanies the paper
 
-> G. Alam,M. Roman "Sensor data quality and the reliability of deep-learning prognostics: a severity-graded benchmark of accuracy, uncertainty and maintenance decisions", manuscript under review, 2026.
+> G. Alam,M. Hijji "Sensor data quality and the reliability of deep-learning prognostics: a severity-graded benchmark of accuracy, uncertainty and maintenance decisions", manuscript under review, 2026.
 
 Deep-learning models for remaining useful life (RUL) are trained on clean sensor records but run on streams whose quality degrades. DQ-Twin-Bench measures what that degradation does to three things at once: prediction error, the coverage of conformal prediction intervals, and alarm-based maintenance decisions.
 
@@ -124,7 +124,7 @@ If you use the benchmark, its results or its code, please cite the paper. GitHub
 
 ```bibtex
 @unpublished{alam2026dqtwinbench,
-  author = {Alam, Gulzar},
+  author = {Alam, Gulzar; Hijji Mohammad},
   title  = {Sensor data quality and the reliability of deep-learning prognostics: a severity-graded benchmark of accuracy, uncertainty and maintenance decisions},
   note   = {Manuscript under review},
   year   = {2026}
