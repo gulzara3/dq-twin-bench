@@ -14,3 +14,6 @@ Thumbs.db
 
 # Raw C-MAPSS files are downloaded by the user, not stored in the repository
 data/raw/
+
+# Trained weights are written by the notebook and are not stored in the repository
+models/

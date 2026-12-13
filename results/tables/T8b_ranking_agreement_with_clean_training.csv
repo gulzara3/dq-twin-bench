@@ -1,0 +1,5 @@
+group,scenario,spearman_with_clean,top_two
+Battery,noise0.10,0.9790209790209792,"missing_mnar, sensor_dropout"
+Battery,noise0.25,0.9370629370629372,"missing_mnar, sensor_dropout"
+C-MAPSS,noise0.10,0.9720279720279721,"drift, missing_mnar"
+C-MAPSS,noise0.25,1.0,"drift, missing_mnar"

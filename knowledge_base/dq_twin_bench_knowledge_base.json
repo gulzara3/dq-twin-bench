@@ -1,0 +1,1769 @@
+{
+  "name": "DQ-Twin-Bench fault-to-decision knowledge base",
+  "version": "1.0",
+  "description": "Measured consequences of twelve sensor data-quality faults for deep-learning remaining useful life models, with decision-safe severity limits.",
+  "definitions": {
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "decision_safe": "A level is decision-safe when interval coverage falls by no more than the tolerance and the false-alarm and missed-alarm rates each rise by no more than the tolerance, relative to clean input.",
+    "decision_safe_limit": "Highest tested level that is decision-safe together with every lower level; 0 means that level 1 already violates a condition.",
+    "risk_class": {
+      "I": "limit 0",
+      "II": "limit 1 to 3",
+      "III": "limit 4 or 5"
+    },
+    "pooling": "Means over architectures (LSTM, CNN, Transformer), five training seeds and ten injection seeds; C-MAPSS values are also pooled over FD001 to FD004.",
+    "alarm": "An alarm is raised when the predicted remaining useful life is 30 cycles or less.",
+    "maintenance_cost": "10 per false alarm and 50 per missed alarm, given as a ratio to the clean-input cost."
+  },
+  "assets": {
+    "cmapss_turbofan": {
+      "clean_reference": {
+        "interval_coverage": 0.935,
+        "false_alarm_rate": 0.019,
+        "missed_alarm_rate": 0.1,
+        "rmse": 14.85
+      }
+    },
+    "lithium_ion_cells": {
+      "clean_reference": {
+        "interval_coverage": 0.845,
+        "false_alarm_rate": 0.005,
+        "missed_alarm_rate": 0.152,
+        "rmse": 19.46
+      },
+      "note": "43 cells from one batch, 11 test cells; limits are indicative."
+    }
+  },
+  "faults": [
+    {
+      "id": "drift",
+      "name": "Calibration drift",
+      "family": "Value",
+      "data_quality_dimension": "Accuracy, currency",
+      "observable_signature": "Offset that grows within the window on all channels",
+      "severity_parameter": "ramp value at the window end",
+      "severity_values": [
+        0.1,
+        0.2,
+        0.5,
+        1.0,
+        2.0
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.14,
+            1.42,
+            2.47,
+            3.58,
+            4.43
+          ],
+          "interval_coverage": [
+            0.875,
+            0.773,
+            0.443,
+            0.273,
+            0.23
+          ],
+          "false_alarm_rate": [
+            0.034,
+            0.06,
+            0.171,
+            0.392,
+            0.712
+          ],
+          "missed_alarm_rate": [
+            0.05,
+            0.023,
+            0.004,
+            0.008,
+            0.011
+          ],
+          "maintenance_cost_ratio": [
+            0.71,
+            0.6,
+            0.96,
+            2.15,
+            4.39
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 0,
+            "tolerance_0.10": 1
+          },
+          "risk_class": "I",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [
+              "coverage"
+            ],
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "false_alarms"
+            ],
+            [
+              "coverage",
+              "false_alarms"
+            ],
+            [
+              "coverage",
+              "false_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 1,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            0.95,
+            0.95,
+            1.18,
+            1.63,
+            2.17
+          ],
+          "interval_coverage": [
+            0.831,
+            0.813,
+            0.754,
+            0.699,
+            0.621
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.001,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.162,
+            0.182,
+            0.238,
+            0.353,
+            0.888
+          ],
+          "maintenance_cost_ratio": [
+            1.06,
+            1.17,
+            1.51,
+            2.25,
+            5.65
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 2,
+            "tolerance_0.10": 3
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 3,
+            "conditions": [
+              "coverage",
+              "missed_alarms"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Suspend interval-based decisions when a shared offset trend is detected and recalibrate the sensors."
+    },
+    {
+      "id": "missing_mnar",
+      "name": "MNAR missingness",
+      "family": "Completeness",
+      "data_quality_dimension": "Completeness",
+      "observable_signature": "Gaps at the highest readings of the affected channel",
+      "severity_parameter": "upper quantile of the own channel in %",
+      "severity_values": [
+        5,
+        10,
+        20,
+        35,
+        50
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.11,
+            1.48,
+            2.27,
+            3.23,
+            3.67
+          ],
+          "interval_coverage": [
+            0.866,
+            0.776,
+            0.678,
+            0.605,
+            0.568
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.002,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missed_alarm_rate": [
+            0.409,
+            0.793,
+            0.976,
+            1.0,
+            1.0
+          ],
+          "maintenance_cost_ratio": [
+            3.74,
+            7.08,
+            9.02,
+            9.29,
+            9.29
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 0,
+            "tolerance_0.10": 0
+          },
+          "risk_class": "I",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 1,
+            "conditions": [
+              "coverage",
+              "missed_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.17,
+            1.38,
+            1.51,
+            1.63,
+            1.71
+          ],
+          "interval_coverage": [
+            0.792,
+            0.7,
+            0.615,
+            0.576,
+            0.512
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.006,
+            0.006,
+            0.005,
+            0.008
+          ],
+          "missed_alarm_rate": [
+            0.148,
+            0.206,
+            0.424,
+            0.5,
+            0.432
+          ],
+          "maintenance_cost_ratio": [
+            0.98,
+            1.35,
+            2.74,
+            3.22,
+            2.8
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 0,
+            "tolerance_0.10": 1
+          },
+          "risk_class": "I",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 1,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Treat the prognosis as unreliable at any gap rate and inspect the acquisition chain."
+    },
+    {
+      "id": "concept_drift",
+      "name": "Regime shift",
+      "family": "Context",
+      "data_quality_dimension": "Believability, currency",
+      "observable_signature": "Gain and offset change on all channels",
+      "severity_parameter": "gain; offset",
+      "severity_values": [
+        [
+          1.05,
+          0.05
+        ],
+        [
+          1.1,
+          0.1
+        ],
+        [
+          1.25,
+          0.25
+        ],
+        [
+          1.5,
+          0.5
+        ],
+        [
+          2.0,
+          1.0
+        ]
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.05,
+            1.13,
+            1.49,
+            2.07,
+            2.86
+          ],
+          "interval_coverage": [
+            0.91,
+            0.88,
+            0.755,
+            0.611,
+            0.476
+          ],
+          "false_alarm_rate": [
+            0.028,
+            0.04,
+            0.096,
+            0.189,
+            0.333
+          ],
+          "missed_alarm_rate": [
+            0.057,
+            0.029,
+            0.009,
+            0.003,
+            0.002
+          ],
+          "maintenance_cost_ratio": [
+            0.73,
+            0.58,
+            0.67,
+            1.11,
+            1.92
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 1,
+            "tolerance_0.10": 2
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "false_alarms"
+            ],
+            [
+              "coverage",
+              "false_alarms"
+            ],
+            [
+              "coverage",
+              "false_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 2,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            0.96,
+            0.94,
+            0.97,
+            1.19,
+            1.52
+          ],
+          "interval_coverage": [
+            0.842,
+            0.84,
+            0.82,
+            0.787,
+            0.75
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.003,
+            0.005,
+            0.01,
+            0.02
+          ],
+          "missed_alarm_rate": [
+            0.126,
+            0.123,
+            0.107,
+            0.12,
+            0.124
+          ],
+          "maintenance_cost_ratio": [
+            0.84,
+            0.81,
+            0.72,
+            0.83,
+            0.92
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 3,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [
+              "coverage"
+            ],
+            [
+              "coverage"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 4,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Check the operating condition against the training range and widen the decision margin."
+    },
+    {
+      "id": "bias_offset",
+      "name": "Calibration bias",
+      "family": "Value",
+      "data_quality_dimension": "Accuracy",
+      "observable_signature": "Constant positive offset on a subset of channels",
+      "severity_parameter": "offset; share of channels in %",
+      "severity_values": [
+        [
+          0.1,
+          7
+        ],
+        [
+          0.25,
+          14
+        ],
+        [
+          0.5,
+          21
+        ],
+        [
+          1.0,
+          36
+        ],
+        [
+          2.0,
+          50
+        ]
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.0,
+            1.03,
+            1.14,
+            1.69,
+            2.89
+          ],
+          "interval_coverage": [
+            0.932,
+            0.925,
+            0.895,
+            0.75,
+            0.482
+          ],
+          "false_alarm_rate": [
+            0.019,
+            0.021,
+            0.03,
+            0.078,
+            0.268
+          ],
+          "missed_alarm_rate": [
+            0.096,
+            0.088,
+            0.079,
+            0.091,
+            0.152
+          ],
+          "maintenance_cost_ratio": [
+            0.98,
+            0.94,
+            0.96,
+            1.33,
+            3.22
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 3,
+            "tolerance_0.10": 3
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [
+              "coverage",
+              "false_alarms"
+            ],
+            [
+              "coverage",
+              "false_alarms",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 4,
+            "conditions": [
+              "coverage",
+              "false_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            0.97,
+            0.98,
+            1.12,
+            1.46,
+            2.01
+          ],
+          "interval_coverage": [
+            0.837,
+            0.826,
+            0.787,
+            0.721,
+            0.65
+          ],
+          "false_alarm_rate": [
+            0.004,
+            0.004,
+            0.016,
+            0.017,
+            0.004
+          ],
+          "missed_alarm_rate": [
+            0.15,
+            0.172,
+            0.163,
+            0.249,
+            0.738
+          ],
+          "maintenance_cost_ratio": [
+            0.98,
+            1.12,
+            1.15,
+            1.7,
+            4.72
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 2,
+            "tolerance_0.10": 3
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 3,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Continue below the limit and schedule a zero and span check above it."
+    },
+    {
+      "id": "sampling_reduction",
+      "name": "Sampling reduction",
+      "family": "Timing",
+      "data_quality_dimension": "Timeliness",
+      "observable_signature": "Values held constant over several cycles",
+      "severity_parameter": "decimation factor",
+      "severity_values": [
+        2,
+        3,
+        4,
+        6,
+        10
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.16,
+            1.36,
+            1.39,
+            1.64,
+            1.79
+          ],
+          "interval_coverage": [
+            0.892,
+            0.846,
+            0.841,
+            0.775,
+            0.745
+          ],
+          "false_alarm_rate": [
+            0.021,
+            0.026,
+            0.031,
+            0.032,
+            0.031
+          ],
+          "missed_alarm_rate": [
+            0.111,
+            0.127,
+            0.136,
+            0.22,
+            0.323
+          ],
+          "maintenance_cost_ratio": [
+            1.09,
+            1.35,
+            1.42,
+            2.29,
+            3.16
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 1,
+            "tolerance_0.10": 3
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [
+              "coverage"
+            ],
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 2,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.0,
+            1.02,
+            1.01,
+            1.03,
+            1.01
+          ],
+          "interval_coverage": [
+            0.841,
+            0.835,
+            0.839,
+            0.82,
+            0.786
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.005,
+            0.005,
+            0.004,
+            0.003
+          ],
+          "missed_alarm_rate": [
+            0.156,
+            0.145,
+            0.166,
+            0.179,
+            0.208
+          ],
+          "maintenance_cost_ratio": [
+            1.03,
+            0.96,
+            1.09,
+            1.17,
+            1.34
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 4,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 5,
+            "conditions": [
+              "coverage",
+              "missed_alarms"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Verify the acquisition rate and widen the decision margin for reduced-rate windows."
+    },
+    {
+      "id": "sensor_dropout",
+      "name": "Sensor dropout",
+      "family": "Availability",
+      "data_quality_dimension": "Completeness, accessibility",
+      "observable_signature": "One or more channels flat at zero",
+      "severity_parameter": "share of channels set to zero in %",
+      "severity_values": [
+        7,
+        14,
+        21,
+        36,
+        50
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.08,
+            1.2,
+            1.35,
+            1.62,
+            2.08
+          ],
+          "interval_coverage": [
+            0.911,
+            0.87,
+            0.819,
+            0.76,
+            0.672
+          ],
+          "false_alarm_rate": [
+            0.014,
+            0.012,
+            0.009,
+            0.006,
+            0.003
+          ],
+          "missed_alarm_rate": [
+            0.189,
+            0.312,
+            0.47,
+            0.62,
+            0.831
+          ],
+          "maintenance_cost_ratio": [
+            1.7,
+            2.7,
+            4.42,
+            5.68,
+            7.78
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 0,
+            "tolerance_0.10": 1
+          },
+          "risk_class": "I",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 1,
+            "conditions": [
+              "missed_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.16,
+            1.3,
+            1.17,
+            1.68,
+            1.57
+          ],
+          "interval_coverage": [
+            0.757,
+            0.688,
+            0.735,
+            0.602,
+            0.618
+          ],
+          "false_alarm_rate": [
+            0.016,
+            0.008,
+            0.011,
+            0.005,
+            0.003
+          ],
+          "missed_alarm_rate": [
+            0.248,
+            0.402,
+            0.321,
+            0.645,
+            0.671
+          ],
+          "maintenance_cost_ratio": [
+            1.69,
+            2.61,
+            2.12,
+            4.14,
+            4.29
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 0,
+            "tolerance_0.10": 1
+          },
+          "risk_class": "I",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 1,
+            "conditions": [
+              "coverage",
+              "missed_alarms"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Flag the prognosis and restore the channel before the prognosis is used again."
+    },
+    {
+      "id": "missing_mar",
+      "name": "MAR missingness",
+      "family": "Completeness",
+      "data_quality_dimension": "Completeness",
+      "observable_signature": "Gaps at the cycles where a reference channel is high",
+      "severity_parameter": "upper quantile of the reference channel in %",
+      "severity_values": [
+        5,
+        10,
+        20,
+        35,
+        50
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.03,
+            1.15,
+            1.33,
+            1.75,
+            2.04
+          ],
+          "interval_coverage": [
+            0.924,
+            0.901,
+            0.878,
+            0.81,
+            0.763
+          ],
+          "false_alarm_rate": [
+            0.018,
+            0.018,
+            0.018,
+            0.024,
+            0.026
+          ],
+          "missed_alarm_rate": [
+            0.13,
+            0.219,
+            0.247,
+            0.409,
+            0.499
+          ],
+          "maintenance_cost_ratio": [
+            1.29,
+            1.94,
+            2.11,
+            3.74,
+            4.56
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 1,
+            "tolerance_0.10": 1
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 2,
+            "conditions": [
+              "missed_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.01,
+            1.15,
+            1.24,
+            1.31,
+            1.58
+          ],
+          "interval_coverage": [
+            0.837,
+            0.808,
+            0.791,
+            0.77,
+            0.732
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.005,
+            0.005,
+            0.005,
+            0.004
+          ],
+          "missed_alarm_rate": [
+            0.164,
+            0.228,
+            0.387,
+            0.381,
+            0.479
+          ],
+          "maintenance_cost_ratio": [
+            1.07,
+            1.48,
+            2.49,
+            2.46,
+            3.07
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 1,
+            "tolerance_0.10": 2
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 2,
+            "conditions": [
+              "missed_alarms"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Audit the dependence of the gaps on other channels and widen the decision margin."
+    },
+    {
+      "id": "nongaussian_noise",
+      "name": "Heavy-tailed noise",
+      "family": "Value",
+      "data_quality_dimension": "Accuracy",
+      "observable_signature": "Scatter with occasional large spikes on all channels",
+      "severity_parameter": "Student-t scale (3 degrees of freedom)",
+      "severity_values": [
+        0.05,
+        0.1,
+        0.2,
+        0.35,
+        0.6
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.01,
+            1.03,
+            1.15,
+            1.43,
+            1.87
+          ],
+          "interval_coverage": [
+            0.932,
+            0.927,
+            0.892,
+            0.801,
+            0.668
+          ],
+          "false_alarm_rate": [
+            0.019,
+            0.019,
+            0.02,
+            0.027,
+            0.055
+          ],
+          "missed_alarm_rate": [
+            0.102,
+            0.105,
+            0.133,
+            0.191,
+            0.295
+          ],
+          "maintenance_cost_ratio": [
+            1.02,
+            1.04,
+            1.28,
+            1.85,
+            3.08
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 3,
+            "tolerance_0.10": 3
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 4,
+            "conditions": [
+              "coverage",
+              "missed_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.0,
+            1.02,
+            1.08,
+            1.19,
+            1.44
+          ],
+          "interval_coverage": [
+            0.843,
+            0.835,
+            0.809,
+            0.767,
+            0.68
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.006,
+            0.007,
+            0.011,
+            0.025
+          ],
+          "missed_alarm_rate": [
+            0.153,
+            0.149,
+            0.154,
+            0.168,
+            0.25
+          ],
+          "maintenance_cost_ratio": [
+            1.0,
+            0.98,
+            1.03,
+            1.14,
+            1.76
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 3,
+            "tolerance_0.10": 4
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 4,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Continue below the limit and re-check the signal chain above it."
+    },
+    {
+      "id": "gaussian_noise",
+      "name": "Gaussian noise",
+      "family": "Value",
+      "data_quality_dimension": "Accuracy",
+      "observable_signature": "Zero-mean scatter around the signal on all channels",
+      "severity_parameter": "noise standard deviation",
+      "severity_values": [
+        0.05,
+        0.1,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.0,
+            1.01,
+            1.07,
+            1.3,
+            1.85
+          ],
+          "interval_coverage": [
+            0.933,
+            0.931,
+            0.913,
+            0.839,
+            0.662
+          ],
+          "false_alarm_rate": [
+            0.019,
+            0.019,
+            0.019,
+            0.021,
+            0.045
+          ],
+          "missed_alarm_rate": [
+            0.1,
+            0.103,
+            0.118,
+            0.17,
+            0.304
+          ],
+          "maintenance_cost_ratio": [
+            1.01,
+            1.02,
+            1.15,
+            1.59,
+            3.11
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 3,
+            "tolerance_0.10": 4
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [
+              "coverage",
+              "missed_alarms"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 4,
+            "conditions": [
+              "coverage",
+              "missed_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.0,
+            1.0,
+            1.02,
+            1.13,
+            1.42
+          ],
+          "interval_coverage": [
+            0.841,
+            0.843,
+            0.831,
+            0.777,
+            0.668
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.005,
+            0.005,
+            0.009,
+            0.026
+          ],
+          "missed_alarm_rate": [
+            0.14,
+            0.15,
+            0.15,
+            0.174,
+            0.265
+          ],
+          "maintenance_cost_ratio": [
+            0.92,
+            0.99,
+            0.99,
+            1.17,
+            1.86
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 3,
+            "tolerance_0.10": 4
+          },
+          "risk_class": "II",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [
+              "coverage"
+            ],
+            [
+              "coverage",
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 4,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        }
+      },
+      "recommended_response": "Continue below the limit and re-check the signal chain above it."
+    },
+    {
+      "id": "missing_mcar",
+      "name": "MCAR missingness",
+      "family": "Completeness",
+      "data_quality_dimension": "Completeness",
+      "observable_signature": "Gaps scattered independently of the signal",
+      "severity_parameter": "share of deleted readings in %",
+      "severity_values": [
+        5,
+        10,
+        20,
+        35,
+        50
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.01,
+            1.03,
+            1.06,
+            1.14,
+            1.24
+          ],
+          "interval_coverage": [
+            0.932,
+            0.926,
+            0.919,
+            0.901,
+            0.874
+          ],
+          "false_alarm_rate": [
+            0.019,
+            0.02,
+            0.021,
+            0.024,
+            0.025
+          ],
+          "missed_alarm_rate": [
+            0.102,
+            0.104,
+            0.101,
+            0.11,
+            0.118
+          ],
+          "maintenance_cost_ratio": [
+            1.02,
+            1.04,
+            1.04,
+            1.12,
+            1.23
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 4,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            [
+              "coverage"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 5,
+            "conditions": [
+              "coverage"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.0,
+            1.0,
+            1.01,
+            1.03,
+            1.05
+          ],
+          "interval_coverage": [
+            0.844,
+            0.841,
+            0.84,
+            0.828,
+            0.822
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.005,
+            0.005,
+            0.004,
+            0.004
+          ],
+          "missed_alarm_rate": [
+            0.148,
+            0.146,
+            0.149,
+            0.152,
+            0.162
+          ],
+          "maintenance_cost_ratio": [
+            0.97,
+            0.96,
+            0.98,
+            1.0,
+            1.06
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 5,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "first_violation_tolerance_0.05": null
+        }
+      },
+      "recommended_response": "Log the event and continue."
+    },
+    {
+      "id": "channel_desync",
+      "name": "Channel desynchronisation",
+      "family": "Timing",
+      "data_quality_dimension": "Timeliness, consistency",
+      "observable_signature": "A subset of channels lags the others",
+      "severity_parameter": "lag in cycles",
+      "severity_values": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.0,
+            1.0,
+            1.01,
+            1.05,
+            1.14
+          ],
+          "interval_coverage": [
+            0.934,
+            0.934,
+            0.934,
+            0.925,
+            0.899
+          ],
+          "false_alarm_rate": [
+            0.019,
+            0.018,
+            0.017,
+            0.015,
+            0.012
+          ],
+          "missed_alarm_rate": [
+            0.103,
+            0.107,
+            0.117,
+            0.138,
+            0.192
+          ],
+          "maintenance_cost_ratio": [
+            1.03,
+            1.05,
+            1.14,
+            1.32,
+            1.77
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 4,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            [
+              "missed_alarms"
+            ]
+          ],
+          "first_violation_tolerance_0.05": {
+            "level": 5,
+            "conditions": [
+              "missed_alarms"
+            ]
+          }
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.0,
+            1.0,
+            1.0,
+            1.01,
+            1.01
+          ],
+          "interval_coverage": [
+            0.844,
+            0.844,
+            0.84,
+            0.829,
+            0.819
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.005,
+            0.004,
+            0.004,
+            0.004
+          ],
+          "missed_alarm_rate": [
+            0.145,
+            0.155,
+            0.161,
+            0.179,
+            0.196
+          ],
+          "maintenance_cost_ratio": [
+            0.95,
+            1.02,
+            1.06,
+            1.17,
+            1.28
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 5,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "first_violation_tolerance_0.05": null
+        }
+      },
+      "recommended_response": "Log the event and continue."
+    },
+    {
+      "id": "timestamp_jitter",
+      "name": "Timestamp jitter",
+      "family": "Timing",
+      "data_quality_dimension": "Timeliness, consistency",
+      "observable_signature": "Adjacent samples exchanged",
+      "severity_parameter": "number of swaps in the window",
+      "severity_values": [
+        1,
+        2,
+        4,
+        8,
+        12
+      ],
+      "consequences": {
+        "cmapss_turbofan": {
+          "corruption_robustness_index": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "interval_coverage": [
+            0.935,
+            0.935,
+            0.935,
+            0.936,
+            0.935
+          ],
+          "false_alarm_rate": [
+            0.019,
+            0.019,
+            0.019,
+            0.019,
+            0.019
+          ],
+          "missed_alarm_rate": [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.101
+          ],
+          "maintenance_cost_ratio": [
+            1.0,
+            0.99,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 5,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "first_violation_tolerance_0.05": null
+        },
+        "lithium_ion_cells": {
+          "corruption_robustness_index": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "interval_coverage": [
+            0.846,
+            0.843,
+            0.844,
+            0.844,
+            0.844
+          ],
+          "false_alarm_rate": [
+            0.005,
+            0.005,
+            0.005,
+            0.005,
+            0.005
+          ],
+          "missed_alarm_rate": [
+            0.14,
+            0.148,
+            0.146,
+            0.141,
+            0.15
+          ],
+          "maintenance_cost_ratio": [
+            0.93,
+            0.97,
+            0.96,
+            0.93,
+            0.99
+          ],
+          "decision_safe_limit": {
+            "tolerance_0.05": 5,
+            "tolerance_0.10": 5
+          },
+          "risk_class": "III",
+          "conditions_violated_by_level_tolerance_0.05": [
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "first_violation_tolerance_0.05": null
+        }
+      },
+      "recommended_response": "Log the event and continue."
+    }
+  ]
+}

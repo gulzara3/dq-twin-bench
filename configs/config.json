@@ -1,0 +1,104 @@
+{
+ "version": "DQ-Twin-Bench v3.0",
+ "cmapss_subsets": [
+  "FD001",
+  "FD002",
+  "FD003",
+  "FD004"
+ ],
+ "use_battery": true,
+ "window": 30,
+ "rul_cap": 125,
+ "val_fraction": 0.15,
+ "split_seed": 42,
+ "keep_sensors": [
+  "s2",
+  "s3",
+  "s4",
+  "s7",
+  "s8",
+  "s9",
+  "s11",
+  "s12",
+  "s13",
+  "s14",
+  "s15",
+  "s17",
+  "s20",
+  "s21"
+ ],
+ "battery": {
+  "eol_capacity": 0.88,
+  "last_cycles": 250,
+  "test_fraction": 0.25,
+  "val_fraction": 0.15,
+  "test_windows_per_cell": 8
+ },
+ "models": [
+  "LSTM",
+  "CNN",
+  "Transformer"
+ ],
+ "train_seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "epochs_max": 120,
+ "patience": 15,
+ "batch_size": 256,
+ "lr": 0.001,
+ "weight_decay": 0.0001,
+ "grad_clip": 1.0,
+ "lr_patience": 5,
+ "lr_factor": 0.5,
+ "mc_passes": 30,
+ "alpha": 0.05,
+ "severities": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "injector_seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "matched_rms": [
+  0.05,
+  0.1,
+  0.25,
+  0.5,
+  1.0
+ ],
+ "matched_channel_fracs": [
+  0.07,
+  0.21,
+  1.0
+ ],
+ "base_noise": [
+  0.1,
+  0.25
+ ],
+ "scenario_seeds": [
+  42,
+  43,
+  44
+ ],
+ "decision_tau": 30,
+ "cost_fp": 10.0,
+ "cost_fn": 50.0,
+ "fingerprint": "606a4d40c53c6893",
+ "started": "2026-12-12 20:00:47"
+}

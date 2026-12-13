@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.12"]
+        python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +19,5 @@ jobs:
         run: pip install -r requirements.txt pytest
       - name: Integrity tests
         run: pytest -q
-      - name: Check the numbers quoted in the paper
-        run: python analysis/verify_claims.py --quiet
-      - name: Rebuild tables
-        run: python analysis/make_tables.py
+      - name: Recompute the numbers, rebuild the knowledge base, check the quoted numbers
+        run: python reproduce.py
