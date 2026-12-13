@@ -166,12 +166,6 @@ To compare your own model with the released ones, evaluate it under the same fau
 - [Results](results/README.md): files and column dictionary
 - [Changelog](CHANGELOG.md): what changed between releases
 
-## Limitations
-
-- The injected faults are synthetic and parameterised. Their sizes are stated in normalised units and were not derived from sensor specifications.
-- The lithium-ion set is small: 43 cells from one batch, eleven of them for testing. Its clean coverage (0.845) is below the nominal level, so its interval results carry less weight.
-- The decision-safe limits depend on the tolerance, on the five tested levels and on pooled means. They describe a fleet average and may not hold for a single unit.
-- The trained weights are not stored here. The notebook trains all models again; in the released run this took 0.62 hours on an NVIDIA A100.
 
 ## Citation
 
@@ -195,6 +189,4 @@ Please also credit the data sets:
 
 Code is released under the [MIT License](LICENSE). Results, tables, figures and the knowledge base are released under [CC BY 4.0](LICENSE-DATA.md). The C-MAPSS data and the battery data belong to their owners and are not covered by these licenses.
 
-## Contact
 
-Dr. Gulzar Alam, Artificial Intelligence Collaboration Centre (AICC), School of Computing, Engineering and Intelligent Systems, Ulster University, g.alam@ulster.ac.uk. Questions and bug reports are welcome through GitHub issues.
